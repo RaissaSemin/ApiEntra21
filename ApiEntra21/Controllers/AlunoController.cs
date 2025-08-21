@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Modelo.Application.Interfaces;
 using Modelo.Domain;
 
 namespace ApiEntra21.Controllers
@@ -7,25 +8,58 @@ namespace ApiEntra21.Controllers
     [ApiController]
     public class AlunoController : Controller
     {
+        private readonly IAlunoApplication _alunoApplication;
+
+        public AlunoController(IAlunoApplication alunoApplication)
+        {
+            _alunoApplication = alunoApplication;
+        }
+
         [HttpGet("BuscarDadosAluno/{id}")]
         public IActionResult BuscarDadosAluno(int id)
         {
             try
             {
-                Aluno aluno = new Aluno();
-                aluno.Id = 1;
-                aluno.Nome = "João da Silva";
-                aluno.Idade = 20;
-                aluno.Cep = "12345-678";
+                var aluno = _alunoApplication.BuscarAluno(id);
 
                 return Ok(aluno);
             }
-            catch (Exception)
+            catch (Exception e)
             {
 
                 return BadRequest();
             }
            
         }
+
+        [HttpPost("")]
+        public IActionResult InserirDadosAlunos([FromBody] Aluno aluno)
+        {
+            try
+            {
+                _alunoApplication.InserirAluno(aluno);
+                return Ok();
+            }
+            catch (Exception e)
+            {
+                return BadRequest();
+            }
+
+        }
+        [HttpDelete("ExcluirDadosAluno/{id}")]
+        public IActionResult ExcluirDadosAlunos(int id)
+        {
+            try
+            {
+                _alunoApplication.ExcluirAluno(id);
+                return Ok("Aluno Excluido com sucesso!");
+            }
+            catch (Exception)
+            {
+                return BadRequest();
+            }
+        }
     }
+
+
 }
